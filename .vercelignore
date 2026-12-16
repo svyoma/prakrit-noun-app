@@ -1,0 +1,6 @@
+.git
+Procfile.mak
+README.md
+__pycache__
+*.pyc
+.env
