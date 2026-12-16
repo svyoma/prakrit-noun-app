@@ -8,7 +8,7 @@
 
 A simple web application that generates noun forms in Prakrit based on gender and word-ending patterns.
 
-🌐 **Live App**: [prakrit-noun-app.onrender.com](https://prakrit-noun-app.onrender.com/) | Rust Program: [prakrit-noun](https://github.com/svyoma/prakrit-noun)
+🌐 **Live App**: [prakrit-noun-app.vercel.app](https://prakrit-noun-app.vercel.app/) | Rust Program: [prakrit-noun](https://github.com/svyoma/prakrit-noun)
 
 ---
 
@@ -23,38 +23,48 @@ A simple web application that generates noun forms in Prakrit based on gender an
   - **ū**
 - Clean and minimal web interface for quick lookups
 - Instant form generation based on input noun
-- Shows form in Devanāgarī and Harvard Kyoto/SLP1
+- Shows forms in Devanāgarī and Harvard-Kyoto
+- Copy to clipboard and export as CSV
+- Validates Prakrit-specific characters and conjuncts
+- Responsive design for mobile and desktop
 
 ## 📦 Tech Stack
 
-- Frontend: HTML
-- Backend: Python (Flask)
-- Hosting: [Render](https://render.com)
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Python (Flask), [Aksharamukha](https://github.com/virtualvinodh/aksharamukha) for transliteration
+- **Hosting:** [Vercel](https://vercel.com)
 
-## 🛠️ Setup (for local development)
+## 🚀 Deploy to Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/svyoma/prakrit-noun-app)
+
+The project includes `vercel.json` for zero-config deployment. Just connect your GitHub repo to Vercel and it will deploy automatically.
+
+## 🛠️ Local Development
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/prakrit-noun-form-generator.git
-cd prakrit-noun-form-generator
+git clone https://github.com/svyoma/prakrit-noun-app.git
+cd prakrit-noun-app
 
 # Create a virtual environment and activate it
 python -m venv venv
-source venv/bin/activate  # On Windows use venv\Scripts\activate
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
 pip install -r requirements.txt
 
 # Run the application
-flask run
+python app.py
 ```
 
-Then open ```http://localhost:5000``` in your browser.
+Then open `http://localhost:5000` in your browser.
 
-🤝 Contributing
+## 🤝 Contributing
 
 Pull requests are welcome! If you’d like to add support for more noun types or help improve the interface, feel free to fork the repo and submit a PR.
-📄 License
+
+## 📄 License
 
 This project is open source and available under the MIT License.
 
