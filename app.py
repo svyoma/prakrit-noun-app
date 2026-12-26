@@ -18,6 +18,39 @@ def transliterate_to_hk(text):
 def transliterate_output(text, target):
     return transliterate.process('HK', target, text)
 
+# Consonants the cluster check looks at, and those an h can aspirate.
+_CLUSTER_CONSONANTS = 'kgcjTDNtdnpbmyrlvszh'
+_ASPIRABLE = 'kgcjTDtdpb'
+
+
+def _find_consonant_clusters(hk_text):
+    """Runs of two or more consonants in Harvard-Kyoto text.
+
+    An aspirate digraph counts as a single consonant, so 'ghara' has no
+    cluster while 'dukkha' has one ('kkh') and 'gimha' has one ('mh').
+    """
+    clusters = []
+    run = []
+    i = 0
+    while i < len(hk_text):
+        char = hk_text[i]
+        if char in _CLUSTER_CONSONANTS:
+            if char in _ASPIRABLE and i + 1 < len(hk_text) and hk_text[i + 1] == 'h':
+                run.append(hk_text[i:i + 2])
+                i += 2
+            else:
+                run.append(char)
+                i += 1
+            continue
+        if len(run) > 1:
+            clusters.append(''.join(run))
+        run = []
+        i += 1
+    if len(run) > 1:
+        clusters.append(''.join(run))
+    return clusters
+
+
 def validate_prakrit_characters(text):
     # Convert to HK for consistent checking
     hk_text = transliterate_to_hk(text)
@@ -48,9 +81,21 @@ def validate_prakrit_characters(text):
                       'T', 'Th', 'D', 'Dh', 'N', 't', 'th', 'd', 'dh', 'n', 
                       'p', 'ph', 'b', 'bh', 'm', 'y', 'r', 'l', 'v', 's', 'z', 'h']
     
-    # Find all potential conjuncts in the text
-    # This regex looks for consonant clusters (no vowels between them)
-    potential_conjuncts = re.findall(r'[kgcjTDNtdnpbmyrlvszh][kgcjTDNtdnpbmyrlvszh]+', hk_text)
+    # Find all potential conjuncts in the text.
+    #
+    # Harvard-Kyoto writes the aspirates as digraphs: kh gh ch jh Th Dh th dh
+    # ph bh. Scanning character by character therefore reads the h of an
+    # aspirate as a second consonant, which used to reject every aspirated
+    # stem - ghara, dhana, phala - as an illegal conjunct. So tokenise first,
+    # counting an aspirate as one consonant, and treat a cluster as a run of
+    # two or more consonant tokens.
+    #
+    # The run is joined back into a string, which is why the allowed_conjuncts
+    # entries that contain an aspirate (kkh, ggh, cch, jjh, TTh, DDh, tth,
+    # ddh, pph, bbh) still match: 'k' + 'kh' is 'kkh'. An h after m, n or l is
+    # a consonant in its own right, not an aspirate marker, so mh, nh and lh
+    # still come through as clusters.
+    potential_conjuncts = _find_consonant_clusters(hk_text)
     
     for conjunct in potential_conjuncts:
         # Check if this is an allowed conjunct
